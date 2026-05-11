@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klaim Diskon Shopee</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    .logo { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+    h1 {
+      font-size: 1.2rem;
+      color: #222;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .code-box {
+      background: #fff4f0;
+      border: 2px dashed #ee4d2d;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .code-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ee4d2d;
+      letter-spacing: 2px;
+    }
+
+    .copy-hint {
+      font-size: 0.7rem;
+      color: #aaa;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 0.9rem;
+      background: #ee4d2d;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); background: #d44226; }
+
+    .status {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: #27ae60;
+      min-height: 1.2em;
+      transition: opacity 0.3s;
+    }
+
+    .status.error { color: #e74c3c; }
+
+    .note {
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      color: #999;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🛍️</div>
+    <h1>Dapatkan Diskon Shopee!</h1>
+    <p>Gunakan kode referral ini saat checkout untuk mendapatkan keuntungan ekstra.</p>
+
+    <div class="code-box">
+      <span class="code-text" id="refCode">SCUPFRDRCK</span>
+      <span class="copy-hint">otomatis disalin ✓</span>
+    </div>
+
+    <button class="btn" id="goBtn" onclick="handleClick()">
+      Salin Kode &amp; Buka Shopee
+    </button>
+
+    <div class="status" id="status"></div>
+
+    <p class="note">
+      Kode akan otomatis tersalin ke clipboard.<br>
+      Paste saat diminta di aplikasi Shopee.
+    </p>
+  </div>
+
+  <script>
+    const REFERRAL_CODE = 'SCUPFRDRCK';
+    const SHOPEE_URL    = 'https://id.shp.ee/gkwEx82r';
+
+    async function handleClick() {
+      const statusEl = document.getElementById('status');
+      statusEl.className = 'status';
+      statusEl.textContent = '';
+
+      // Attempt clipboard copy — requires user gesture (this click qualifies)
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(REFERRAL_CODE);
+          statusEl.textContent = '✅ Kode berhasil disalin! Mengarahkan ke Shopee...';
+        } else {
+          // Fallback for older browsers / WebViews
+          fallbackCopy(REFERRAL_CODE);
+          statusEl.textContent = '✅ Kode disalin! Mengarahkan ke Shopee...';
+        }
+      } catch (err) {
+        // Copy failed (e.g. permission denied) — still redirect, just warn user
+        statusEl.className = 'status error';
+        statusEl.textContent = '⚠️ Salin manual: ' + REFERRAL_CODE + ' — tetap membuka Shopee...';
+      }
+
+      // Redirect after short delay so user sees the status message
+      setTimeout(() => { window.location.href = SHOPEE_URL; }, 900);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>
